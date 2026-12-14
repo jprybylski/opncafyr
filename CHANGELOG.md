@@ -41,6 +41,11 @@ All notable changes to this project are documented here. The format follows
   background image.
 
 ### Fixed
+- **Installing works again on Windows, Apple silicon and Linux.** Posit Package Manager
+  rebuilt 14 pinned R package binaries (bslib, cachem, gert, here, htmltools, later,
+  pkgbuild, roxygen2, scales, withr, xml2 and yaml, on some platforms) and replaced the
+  files in the 2026-11-16 snapshot, so every new install stopped at the SHA-256 check. The
+  pins now name the rebuilt files. Package versions are unchanged.
 - **Version history no longer loads a Windows PC while it's shown** (#82). gitneighbr 0.2.2
   ([gitneighbr#50](https://github.com/jprybylski/gitneighbr/issues/50)) is pinned. Its
   2-second poll is now one request that starts one Git process instead of about twenty.
