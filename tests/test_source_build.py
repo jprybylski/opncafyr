@@ -57,7 +57,7 @@ def test_real_pins_add_the_source_build_files(platform):
     )
     assert components == expected
     vendored = next(a for a in extra if a.component == "opnca-r")
-    assert vendored.file.endswith("-vendored.tar.gz") and vendored.private
+    assert vendored.file.endswith("-vendored.tar.gz") and not vendored.private
     rust = next(a for a in extra if a.component == "rust")
     assert rust.version == pins.pins["rust"]["toolchain"] and rust.file.endswith(".tar.xz")
 

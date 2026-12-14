@@ -43,12 +43,10 @@ a tag or registry digest (ADR 0009).
 container/build.sh                      # slim, this machine's architecture
 container/build.sh --full               # with LibreOffice
 container/build.sh --platform linux-x86_64   # other architecture, under emulation (slow)
-container/build.sh --assets <dir>       # from a folder fetched elsewhere (no network, no token)
+container/build.sh --assets <dir>       # from a folder fetched elsewhere (no pinned downloads)
 ```
 
 - Every build argument comes from `runtime/pins.toml` (`scripts/container_args.py`).
-- opnca-r's token comes from `GH_TOKEN` or `gh auth token`. It reaches the build only
-  as a BuildKit secret.
 - The build runs `scripts/container/check_image.sh` afterwards (`--no-check` skips it).
 
 Stages:
@@ -65,7 +63,6 @@ the first time on a laptop; most of it is the R library and opnca-r built from s
 `scripts/container/check_image.sh <image> [slim|full]` checks that:
 - every shared object resolves;
 - there is no toolchain and no proprietary font;
-- the token appears in no file, layer history, label or env (when `GH_TOKEN` is set);
 - the full Gate 2/3 flow passes inside the image with `--network none`, as a user with
   no passwd entry. `full` also converts the deck to PDF with LibreOffice;
 - the study verifies after moving it to another path and owner, and no file in it names
@@ -101,7 +98,7 @@ dispatch, never on pull requests. It works in four steps:
 3. `publish`: makes the multi-arch tags, then checks the package is still private.
 4. `container-mode`: runs `scripts/container/mode_check.py` with Docker and with Podman.
 
-This repository is public, and the image contains private opnca-r. So:
+This repository is public, and whether the image may be redistributed is still open (#43). So:
 - the build cache lives only in the private package `ghcr.io/jprybylski/opncafyr-cache`,
   never in the Actions cache, which fork PRs can read;
 - no image or layer is ever uploaded as a workflow artifact;

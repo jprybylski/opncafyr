@@ -5,7 +5,7 @@
 # The runner (an administrator) only sets up: it creates a local standard user whose
 # name contains a space, lets it run batch jobs, and starts each leg as a scheduled task
 # under that user (-RunLevel Limited). Every installer step runs as that user.
-# -Assets holds the private opnca-r files (manifest.json and the Windows binary), which
+# -Assets holds the opnca-r release files (manifest.json and the Windows binary), which
 # the installer takes through --assets. -Newer is a payload built for a later version
 # (the offline update legs).
 #

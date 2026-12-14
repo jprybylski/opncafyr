@@ -20,6 +20,12 @@ All notable changes to this project are documented here. The format follows
   the tutorial editor lists them under the app's name.
 
 ### Changed
+- **Installing no longer needs access to opnca-r.** opnca-r's releases are public now, so an
+  online install, `bundle` and the container build download it like every other pinned file:
+  no `GH_TOKEN`, and no `--assets` folder of opnca-r files. Both user guides drop those
+  steps. `--assets` still works for any pinned file. CI no longer uses a release token, so
+  the proxy and offline jobs always run the real opnca-r. The container image stays private
+  until #43 is decided.
 - **opnca-r 0.3.6**, its CRAN-readiness release. Cancelling an analysis right after
   starting it now always stops its worker process. `repair --build-from-source` compiles
   less and no longer depends on Windows' own `tar.exe`, which could hang. Calculations, the

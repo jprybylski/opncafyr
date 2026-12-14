@@ -18,9 +18,6 @@ Most problems show up as a message on the page you are using, or as a failed job
 If the installer stops with an error, it has changed nothing: your previous install, if any, stays in use. The install pages list the common messages: [macOS]({{ '/get-started/install-macos/' | relative_url }}#if-something-goes-wrong), [Windows]({{ '/get-started/install-windows/' | relative_url }}#if-something-goes-wrong), [offline]({{ '/guides/offline-install/' | relative_url }}#if-something-goes-wrong).
 
 {: .fix }
-> **An error that names `opnca-r`** — the opnca-r release is not public, so the installer could not download it. Ask whoever provides your opncafyr install for the opnca-r files, then run the installer again with `--assets "<folder with the opnca-r files>"`. See [Install on macOS]({{ '/get-started/install-macos/' | relative_url }}#if-the-installer-stops-at-opnca-r) or [Install on Windows]({{ '/get-started/install-windows/' | relative_url }}#if-the-installer-stops-at-opnca-r).
-
-{: .fix }
 > **Downloads fail behind a company proxy** — the installer uses your computer's own `curl`, so your system's certificates and the `HTTPS_PROXY` setting apply. If that isn't enough, ask IT for the proxy address and, if the proxy inspects secure connections, a certificate file. Then add `--proxy <address>` and `--cacert "<certificate file>"` to the install command.
 
 {: .fix }

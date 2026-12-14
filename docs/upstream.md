@@ -6,7 +6,7 @@ found were filed as follow-ups. The opncafyr issues that depend on them carry th
 `upstream-blocked` label, and adapter-side requirements from the review are recorded as
 comments on #15/#16, #27, #28, #32, #33 and #34.
 
-## mantra-opnca/opnca-r (private)
+## mantra-opnca/opnca-r (public since December 2026)
 
 | Issue | What | Status | Needed by |
 |---|---|---|---|

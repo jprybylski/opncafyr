@@ -32,7 +32,7 @@ EXTRA <- c("plumber2", "httpuv", "reqres", "jsonlite", "processx", "renv")
 # The packages restored from the renv cellar (the verified files in runtime/pins.toml,
 # which also records where they come from). They are locked as `Source: Cellar`: with
 # `Source: GitHub`, renv 1.3 downloads them from GitHub before it looks in the cellar
-# (seen in the Windows spike, #6), which fails for private opnca-r.
+# (seen in the Windows spike, #6), which bypasses the pinned file.
 CELLAR <- c("opnca", "quartifyr", "reportifyr", "pyro", "gitneighbr")
 
 read_description <- function(tarball) {

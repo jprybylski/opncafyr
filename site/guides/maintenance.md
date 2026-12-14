@@ -64,14 +64,11 @@ A repair runs the same start-up tests as an install. If something is damaged, it
 A repair takes the files it needs from the installer's download cache, and downloads anything missing. If you installed with extra options, give them again:
 
 - installed from an offline bundle: add `--from-bundle` and the bundle (see [Repair offline]({{ '/guides/offline-install/' | relative_url }}#repair-offline));
-- installed with `--assets` (for example, for the opnca-r files): add the same `--assets "<folder>"`;
+- installed with `--assets`: add the same `--assets "<folder>"`;
 - installed with LibreOffice: add `--with-libreoffice`.
 
 {: .fix }
 > **"Nothing is installed to repair. Run `install` instead."** — there is no complete install. Run the installer zip, as in [Install on macOS]({{ '/get-started/install-macos/' | relative_url }}) or [Install on Windows]({{ '/get-started/install-windows/' | relative_url }}).
-
-{: .fix }
-> **The repair stops at opnca-r** — the opnca-r files are not in the download cache. Add `--assets "<folder with the opnca-r files>"`, as for the first install.
 
 To install the same version again even when nothing is damaged, run `install --reinstall` from the installer zip.
 

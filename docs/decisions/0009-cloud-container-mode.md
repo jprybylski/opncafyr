@@ -112,3 +112,9 @@ two ways only: the listener binds the VM's `127.0.0.1` (nothing publishes a port
 container interface isn't needed), and it requires `--workspace` and a fixed `--port` (a headless
 VM has no folder picker). The two modes are exclusive. Every check in point 3 is unchanged and
 the security tests run against both. One user per VM still holds.
+
+## Amendment (2026-12-14): opnca-r is public, the image stays private
+opnca-r's repository and releases became public for its CRAN submission. The image build
+therefore needs no token, and the BuildKit secret (point 1) and its leak check are gone.
+Point 2 stands: whether the image may be redistributed is #43's decision, so it still goes
+only to the private package, with every CI guard unchanged.

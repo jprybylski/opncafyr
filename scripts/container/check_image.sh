@@ -6,11 +6,10 @@
 # 1. libraries: every shared object in R, the R library and the Python envs resolves
 # 2. no toolchain: no C/C++/Fortran compiler, cargo or rustc anywhere in the image
 # 3. fonts: no proprietary fonts (the image must stay redistributable, #43)
-# 4. secrets: GH_TOKEN, when set, appears in no file, label, env or history entry
-# 5. smoke: the full Gate 2/3 flow (scripts/offline/flow_check.py) with --network none, as
+# 4. smoke: the full Gate 2/3 flow (scripts/offline/flow_check.py) with --network none, as
 #    a non-root user with no passwd entry; then the study is moved to another path and
 #    owner, its runs still verify, and no file in it names a container path
-# 6. size: the image's size, uncompressed and gzip-compressed (input for #43's 2 GiB limit)
+# 5. size: the image's size, uncompressed and gzip-compressed (input for #43's 2 GiB limit)
 #
 # Prints counts, IDs and hashes only, never data values.
 set -euo pipefail
@@ -62,22 +61,6 @@ bad="$(inside 'dpkg-query -W -f "\${Package}\n" | grep -E "mscorefonts|ttf-ms" |
   fc-list : family file | grep -Ei "calibri|cambria|(^|[ :/])arial|times new roman|verdana|tahoma" || true')"
 [[ -z "$bad" ]] || fail "proprietary fonts:"$'\n'"$bad"
 echo "   open fonts only: $(inside 'fc-list : family | sort -u | paste -sd, -')"
-
-echo "== secrets"
-if [[ -n "${GH_TOKEN:-}" ]]; then
-  # The token goes in on stdin, never as an argument.
-  if printf '%s\n' "$GH_TOKEN" | docker run --rm -i --network none --user 0 --entrypoint bash "$image" \
-      -c 'grep -rlF -f /dev/stdin / --exclude-dir=proc --exclude-dir=sys --exclude-dir=dev 2>/dev/null' \
-      | grep -q .; then
-    fail "the token is in a file in the image"
-  fi
-  if { docker history --no-trunc "$image"; docker image inspect "$image"; } | grep -qF "$GH_TOKEN"; then
-    fail "the token is in the image history, labels or environment"
-  fi
-  echo "   token in no file, layer history, label or env"
-else
-  echo "   skipped (GH_TOKEN not set)"
-fi
 
 if ((smoke)); then
   echo "== smoke (network none, uid 4321)"

@@ -6,8 +6,6 @@
 # runtime/pins.toml through scripts/container_args.py, never by hand.
 #
 #   targets: slim (default final image) and full (slim + LibreOffice for deck previews)
-#   secret:  gh_token, a token that can read mantra-opnca/opnca-r releases (BuildKit
-#            secret mount only; never an ARG or ENV, so it is in no layer or history)
 #
 # Stages:
 #   base    pinned Ubuntu + the locked runtime packages (container/apt/)
@@ -46,9 +44,8 @@ ENV UV_CACHE_DIR=/tmp/uv-cache UV_PYTHON_INSTALL_DIR=/tmp/uv-python UV_NO_PROGRE
 COPY pyproject.toml uv.lock .python-version /src/
 COPY runtime/ /src/runtime/
 COPY scripts/offline/ /src/scripts/offline/
-RUN --mount=type=secret,id=gh_token,env=GH_TOKEN,required=true \
-    uv run --no-project --python 3.13 python scripts/offline/fetch.py \
-      --platform "${PLATFORM}" --opnca-release --with-libreoffice --no-launcher-wheel \
+RUN uv run --no-project --python 3.13 python scripts/offline/fetch.py \
+      --platform "${PLATFORM}" --with-libreoffice --no-launcher-wheel \
       --out /assets \
  && rm -rf /tmp/uv-cache
 

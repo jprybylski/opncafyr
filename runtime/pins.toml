@@ -151,7 +151,6 @@ sha256 = "eda220a2f39c392f622049de013ddf7b4dfdf019ba877f251be14ce43e5734d1"
 license = "Apache-2.0"
 version = "0.3.6"
 source = "github:mantra-opnca/opnca-r"
-private = true             # verify_pins.py --network needs GH_TOKEN
 release_url = "https://github.com/mantra-opnca/opnca-r/releases/download/v0.3.6/"
 # v0.2.7 (2026-11-06) added the launcher API token, --no-overwrite and --require-blq-rules
 # (#40-#43). v0.2.8 (2026-11-07) sent the whole shutdown response (#47), built macOS

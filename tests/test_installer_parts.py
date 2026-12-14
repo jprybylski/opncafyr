@@ -145,7 +145,7 @@ def test_real_pins_list_every_file_once_per_platform():
         assert {"uv", "python", "r", "quarto", "opnca-r", "r-packages", "wheels"} <= components
         assert "libreoffice" not in components
         assert {"libreoffice"} <= {a.component for a in pins.assets(platform, libreoffice=True)}
-        assert sum(a.private for a in assets) == 2  # opnca-r manifest and binary
+        assert not any(a.private for a in assets)  # an online install needs no token
         assert {contrib_dir(a.url) for a in assets if a.component == "r-packages"} == {
             {
                 "windows-x86_64": "bin/windows/contrib/4.6",

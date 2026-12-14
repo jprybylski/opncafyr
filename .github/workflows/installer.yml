@@ -14,7 +14,7 @@ name: Installer
 # scripts/installer_ci/ has the legs; docs/install.md explains them.
 #
 # windows-2025 is Windows Server, not Windows 11 (no hosted Windows 11 runner); clean
-# Windows 11 and macOS VMs are #37. opnca-r is private: the job needs OPNCA_R_RELEASE_TOKEN.
+# Windows 11 and macOS VMs are #37.
 on:
   workflow_dispatch:
   push:
@@ -59,10 +59,7 @@ jobs:
           uv run python scripts/make_installer.py --out dist --zip
           uv run python scripts/make_installer.py --out dist-newer --version "$(cat VERSION).post1"
       - name: Installer legs (as a standard user)
-        env:
-          GH_TOKEN: ${{ secrets.OPNCA_R_RELEASE_TOKEN }}
         run: |
-          test -n "$GH_TOKEN" || { echo "::error::OPNCA_R_RELEASE_TOKEN is required"; exit 1; }
           bash scripts/installer_ci/macos.sh "dist/opncafyr-installer-$(cat VERSION)" installer-ci \
             "dist-newer/opncafyr-installer-$(cat VERSION).post1"
       - uses: actions/upload-artifact@v4
@@ -91,12 +88,11 @@ jobs:
         run: |
           uv run python scripts/make_installer.py --out dist --zip
           uv run python scripts/make_installer.py --out dist-newer --version "$(cat VERSION).post1"
-      - name: Fetch the private opnca-r files for --assets
+      - name: Fetch the opnca-r files for --assets
         shell: bash
         env:
-          GH_TOKEN: ${{ secrets.OPNCA_R_RELEASE_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          test -n "$GH_TOKEN" || { echo "::error::OPNCA_R_RELEASE_TOKEN is required"; exit 1; }
           v=$(python -c "import tomllib; print(tomllib.load(open('runtime/pins.toml','rb'))['packages']['opnca-r']['version'])")
           gh release download "v$v" -R mantra-opnca/opnca-r -D ci-assets \
             -p manifest.json -p "opnca_${v}_R4.6_windows-x86_64.zip"
@@ -137,10 +133,7 @@ jobs:
       - name: Build the installer payload
         run: uv run python scripts/make_installer.py --out dist
       - name: Source build legs (as a standard user)
-        env:
-          GH_TOKEN: ${{ secrets.OPNCA_R_RELEASE_TOKEN }}
         run: |
-          test -n "$GH_TOKEN" || { echo "::error::OPNCA_R_RELEASE_TOKEN is required"; exit 1; }
           bash scripts/installer_ci/macos_source.sh "dist/opncafyr-installer-$(cat VERSION)" installer-ci
       - uses: actions/upload-artifact@v4
         if: always()
@@ -159,12 +152,11 @@ jobs:
       - name: Build the installer payload
         shell: bash
         run: uv run python scripts/make_installer.py --out dist
-      - name: Fetch the private opnca-r files for --assets (binary and vendored source)
+      - name: Fetch the opnca-r files for --assets (binary and vendored source)
         shell: bash
         env:
-          GH_TOKEN: ${{ secrets.OPNCA_R_RELEASE_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          test -n "$GH_TOKEN" || { echo "::error::OPNCA_R_RELEASE_TOKEN is required"; exit 1; }
           v=$(python -c "import tomllib; print(tomllib.load(open('runtime/pins.toml','rb'))['packages']['opnca-r']['version'])")
           gh release download "v$v" -R mantra-opnca/opnca-r -D ci-assets \
             -p manifest.json -p "opnca_${v}_R4.6_windows-x86_64.zip" -p "opnca_${v}-vendored.tar.gz"

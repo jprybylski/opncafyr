@@ -25,7 +25,7 @@ at its pinned release, and traced runs (`strace` in a Linux network namespace, W
 | I5 | R itself | CRAN installer (`.exe` on Windows, `.pkg` on macOS); Posit's Ubuntu 24.04 `.deb` on Linux | Pinned (`[r.assets]`; Linux under `[ci.linux-*.r]`). The installer runs or unpacks the local file; rig is not used (its user mode downloads its own unpinned installer). On macOS the `.pkg` payload is unpacked and relocated per user (#7). On native Linux the `.deb` is unpacked in Python (no dpkg, links refused) and relocated: the prefix is rewritten in R's text files and `Rscript`, which has it compiled in, becomes a wrapper naming `RHOME` (#65). | #5, #6, #7, #65 |
 | I6 | R packages (126 from CRAN) | P3M or CRAN through `renv::restore()` / `install.packages()` | `renv.lock` against the dated P3M snapshot; `binaries.toml` pins each platform binary and the source tarball by hash. The installer puts the files in a local CRAN-like repository and restores with `options(repos = <file://repo>, renv.config.repos.override = <same>)`, so a missing file fails instead of falling back to a remote. The source index must list every package (S1). On macOS the installer uses base R's `install.packages()` of the same files instead of `renv::restore()`, which needs the Command Line Tools (#7). **Traced** in the CI job (Linux, from the pinned source tarballs). On Linux, renv's cellar lookup takes a source `.tar.gz` for a binary (Linux binaries use the same extension) and then fell back to downloading opnca-r and quartifyr from GitHub (traced: 48 DNS lookups by `curl` for `api.github.com`), so the CI job installs the four cellar packages with `R CMD INSTALL` after the restore. macOS (`.tgz`) and Windows (`.zip`) aren't affected; the container (#42) is. **Native Linux install (#65):** no renv and no compiler. Posit's `__linux__/noble` binaries (served at the source URL to R's own User-Agent, so each pin names it) are installed one at a time with `R CMD INSTALL` (a parallel install needs `make`) from a local repository; `scripts/pin_r_binaries.py` fails when a download is not a binary built for its architecture. | #5, #34, #36, #42, #65 |
 | I7 | renv itself | `renv/activate.R` downloads renv when it isn't installed | Install renv from the same local repository first; never use renv's bootstrap or project autoloader (`RENV_CONFIG_AUTOLOADER_ENABLED=FALSE`). | #34 |
-| I8 | opnca-r | Private GitHub release (binary per platform) | Selected from `manifest.json` by fields and verified against the pins (`opncafyr.adapters.opnca.release`, no network). Installed with base R `install.packages()` from the verified local file, renamed `opnca_<ver>.<ext>` (no renv at install time, ADR 0004 amendment). | #4, #34 |
+| I8 | opnca-r | GitHub release (binary per platform) | Selected from `manifest.json` by fields and verified against the pins (`opncafyr.adapters.opnca.release`, no network). Installed with base R `install.packages()` from the verified local file, renamed `opnca_<ver>.<ext>` (no renv at install time, ADR 0004 amendment). | #4, #34 |
 | I9 | opnca-r source build (repair path) | crates.io through Cargo | The `-vendored` tarball builds with `--offline` (opnca-r#23). **Traced**: built in the CI job with the network cut. | #4, opnca-r#23 |
 | I10 | Rust toolchain (repair path) | `rustup-init` downloads the toolchain from static.rust-lang.org | The pinned standalone archive (`[rust.standalone]`). `repair --build-from-source` merges its `rustc`, `cargo` and `rust-std` components in Python (no `install.sh`, no rustup), with `CARGO_HOME` in the build folder and `CARGO_NET_OFFLINE`. **Traced** on macOS: built from a bundle with the network denied, no attempts (#34). Normal installs have no Rust (ADR 0004). | #4, #5, #34 |
 | I11 | Rtools (repair path, Windows) | CRAN | Pinned installer (`[rtools]`). | #5, #6 |
@@ -116,8 +116,7 @@ arm64. The container image (#42, [container.md](container.md)) runs the same ins
 flow inside the image with `--network none`.
 
 1. **Online phase.** Install the pinned R `.deb` and the system libraries with apt (I18),
-   download the opnca-r vendored tarball with the release token, then
-   `scripts/offline/fetch.py` fetches and hash-checks everything else into one folder:
+   then `scripts/offline/fetch.py` fetches and hash-checks everything else into one folder:
    runtimes, the cellar, a CRAN-like source repository for `renv.lock`, and the wheelhouse.
 2. **Offline phase.** `scripts/offline/offline_phase.sh` runs inside `sudo unshare --net`
    (dropping back to the runner user), under `strace -f -e trace=%network,%process`. It
@@ -145,9 +144,7 @@ the R library (126 packages from source plus the four cellar packages, opnca-r's
 build included) takes about 20 of them. The check found no blocked attempt and four
 allowed lookups (I19). Same result in WSL Ubuntu 24.04 under `unshare -rn`.
 
-Without the `OPNCA_R_RELEASE_TOKEN` secret, opnca-r is left out with a warning. The runs
-then stop at the snapshot (the no-shared-rows check still runs), and stand-in completed
-runs are published so the report and deck are still built.
+The job fails if the flow ran without opnca-r.
 
 The same driver runs in the `Installer` workflow right after `install --from-bundle`, as
 the standard user with the network blocked. It uses the installed launcher's Python and
@@ -182,9 +179,7 @@ mirror changes only where a file comes from, never what is accepted.
 - no tool resolves against an index at install or run time.
 
 The wheels are fetched by their pinned `files.pythonhosted.org` URLs (`wheels.toml`), so a
-plain prefix rewrite covers them; no `pip download` is needed. The private opnca-r release
-must be uploaded to the mirror by the site, since there is no GitHub token behind the
-firewall.
+plain prefix rewrite covers them; no `pip download` is needed.
 
 ## Offline bundles (#36)
 
@@ -210,7 +205,7 @@ attempts. Details: [spikes/windows-install.md](spikes/windows-install.md),
 | # | Touchpoint | Seen on | Resolution | Issue |
 |---|---|---|---|---|
 | S1 | renv looks up any package missing from the local repository's **source** index at `crandb.r-pkg.org`, sending the package name (including opnca) to a third party | Windows (≈130 blocked attempts, ≈90 s of retries); macOS (one, for opnca) | The local repository's source index lists every package, using the binary entry where there's no source tarball. With it, zero attempts on both. | #19, #36 |
-| S2 | renv downloads `"Source": "GitHub"` lock records from GitHub before it looks in the cellar (fails for private opnca-r and rolls back the restore) | Windows, online | The four tool packages are locked as `"Source": "Cellar"`; `verify_pins.py` enforces it. | #5 |
+| S2 | renv downloads `"Source": "GitHub"` lock records from GitHub before it looks in the cellar (failed for opnca-r while its repository was private, and rolled back the restore) | Windows, online | The four tool packages are locked as `"Source": "Cellar"`; `verify_pins.py` enforces it. | #5 |
 | S3 | `uv python install` from `UV_PYTHON_INSTALL_MIRROR` | Windows, macOS | Works offline with a `file://` mirror, but on Windows its minor-version junction is an "untrusted mount point" for a standard user, and without `--no-bin` it writes `~/.local/bin/python3.13`. The installer extracts the pinned archive itself (I2). | #19 |
 | S4 | pyro's project setup for reportifyr (`uv lock`/`uv sync`, `curl` of uv when missing) | Windows, macOS | Works offline only with our uv first on `PATH`, the `UV_*` offline variables and the wheelhouse, and fails when the project carries a foreign `uv.lock`. Resolved (#32): the adapter calls quartifyr 0.3.3's `initialize_report_project_offline()` (quartifyr#85), which writes the init marker and creates no `.venv`; pyro never runs (R1). | #32, [quartifyr#85](https://github.com/jprybylski/quartifyr/issues/85) |
 | S5 | rig's user mode downloads its own copy of the R installer | Windows | rig is not used; R's own installer (Windows) or the expanded `.pkg` (macOS) from the pinned file (I5). | #19 |

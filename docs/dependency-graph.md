@@ -90,9 +90,9 @@ uv run python scripts/pin_r_binaries.py --cache <dir>
 # 3. Tools env lock.
 uv lock --project runtime/python/tools
 # 4. Check everything. CI runs the structure check; --network downloads and hashes all
-#    ~540 files (GH_TOKEN for opnca-r, which is private).
+#    ~1070 files.
 uv run python scripts/verify_pins.py
-GH_TOKEN=$(gh auth token) uv run python scripts/verify_pins.py --network
+uv run python scripts/verify_pins.py --network
 # 5. Container: re-lock Ubuntu packages (only to re-pin), then build and check.
 scripts/container/lock_apt.sh linux-x86_64 && scripts/container/lock_apt.sh linux-aarch64
 container/build.sh && container/build.sh --full
@@ -106,8 +106,8 @@ empty library in 10 s; opnca, quartifyr, reportifyr, plumber2, flextable and off
 from that library, and no request was attempted. `scripts/check_r_restore.R` reproduces
 it. Two lock and repository rules came out of this and the Windows spike (#6):
 - The cellar packages are locked as `"Source": "Cellar"`. With `"Source": "GitHub"`,
-  renv 1.3 downloads them from GitHub before it looks in the cellar, which fails for
-  private opnca-r. `verify_pins.py` enforces it.
+  renv 1.3 downloads them from GitHub before it looks in the cellar, which
+  bypasses the pinned files. `verify_pins.py` enforces it.
 - The repository's *source* index must list every package (the binary entry where there
   is no source tarball). renv plans from it and looks up anything missing on
   `crandb.r-pkg.org`, which also sends the package name to a third party. With opnca

@@ -11,8 +11,6 @@ name: Installer (Linux)
 # connection attempt that leaves the machine. scripts/installer_ci/linux.sh has the legs.
 #
 # x86_64 and aarch64 each run natively (public repositories get hosted arm64 runners).
-#
-# opnca-r is private: the job needs OPNCA_R_RELEASE_TOKEN to download its Linux binary (0.3.3).
 on:
   workflow_dispatch:
   pull_request:
@@ -60,10 +58,7 @@ jobs:
           uv run python scripts/make_installer.py --out dist
           uv run python scripts/make_installer.py --out dist-newer --version "$(cat VERSION).post1"
       - name: Native install legs (unprivileged, no network)
-        env:
-          GH_TOKEN: ${{ secrets.OPNCA_R_RELEASE_TOKEN }}
         run: |
-          test -n "$GH_TOKEN" || { echo "::error::OPNCA_R_RELEASE_TOKEN is required"; exit 1; }
           bash scripts/installer_ci/linux.sh "${{ matrix.arch }}" "dist/opncafyr-installer-$(cat VERSION)" \
             installer-linux-ci "dist-newer/opncafyr-installer-$(cat VERSION).post1"
       - uses: actions/upload-artifact@v4

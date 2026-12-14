@@ -75,9 +75,9 @@ tool-specific logic in `core/`, it belongs in an adapter or workflow instead.
   can never name an executable or add a command.
 - No raw subject/patient values in logs, URLs, telemetry or diagnostic bundles. No dataset
   leaves the machine by default.
-- The container image contains private opnca-r and this repository is public: push it only
-  to the private GHCR package, never build it on `pull_request`, and never put its layers
-  in the Actions cache or in workflow artifacts (`.github/workflows/container.yml`).
+- Whether the container image may be redistributed is undecided (#43), and this repository is
+  public: push it only to the private GHCR package, never build it on `pull_request`, and
+  never put its layers in the Actions cache or in workflow artifacts (`.github/workflows/container.yml`).
 
 **Science.** opnca-r is the calculation authority; never implement NCA here.
 - One analyte per run, filtered by the exact raw value of the analyte column.
@@ -118,8 +118,8 @@ storage FUSE mounts are refused.
 
 | Tool | Repo | Local checkout | Notes |
 |---|---|---|---|
-| opnca-r | mantra-opnca/opnca-r (private) | `~/opnca/bindings/r` (submodule of mantra-opnca/opnca) | plumber2 app; Rust source build |
-| opnca core | mantra-opnca/opnca (private) | `~/opnca` | Rust engine; usually no changes needed |
+| opnca-r | mantra-opnca/opnca-r (public) | `~/opnca/bindings/r` (submodule of mantra-opnca/opnca) | plumber2 app; Rust source build |
+| opnca core | mantra-opnca/opnca (public) | `~/opnca` | Rust engine; usually no changes needed |
 | deckifyr | jprybylski/deckifyr (public) | `~/deckifyr` | FastAPI + React editor, Python CLI |
 | quartifyr | jprybylski/quartifyr (public) | `~/quartifyr` | R; drives Quarto + reportifyr |
 | reportifyr | A2-ai/reportifyr | — | **external**: do not file issues; adapt in our adapter |
@@ -127,8 +127,8 @@ storage FUSE mounts are refused.
 When a tool needs to change, **file an upstream issue** (Goal / Current behavior with file
 links / Proposed implementation / Acceptance criteria) and record it in `docs/upstream.md`.
 A temporary workaround in an adapter is allowed only if it is tested and labelled
-temporary. Never scrape browser downloads from opnca-r. Public repos (deckifyr, quartifyr)
-must not receive details of private repos or any data.
+temporary. Never scrape browser downloads from opnca-r. All of these repos are
+public: issues must not contain details of private repos or any data.
 
 ## Reusing makecoolplots (`~/makecoolplots`, Rust)
 
