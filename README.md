@@ -10,22 +10,27 @@
 > that the analysis is right.
 
 > [!WARNING]
-> **Under development.** opncafyr and opnca are not yet released. Public installation is
-> not supported.
+> **Under development.** opncafyr itself has no release yet, and public installation is not
+> supported. The NCA package it runs, [opnca](https://github.com/mantra-opnca/opnca-r), is
+> public and can be installed on its own.
 
 A version-pinned workspace for noncompartmental analysis and reporting that installs per
 user, without administrator rights, online or from a verified offline bundle. You click an
 icon, pick a study folder, prepare a CSV, choose **one analyte**, and run it in
-[opnca-r](https://github.com/mantra-opnca/opnca-r). Each run produces a replayable bundle:
-input snapshot, R script, settings, results and a hashed manifest. Completed runs can then
-be published into a Word report ([quartifyr](https://github.com/jprybylski/quartifyr) +
-reportifyr) or a PowerPoint deck ([deckifyr](https://github.com/jprybylski/deckifyr)).
+[opnca-r](https://github.com/mantra-opnca/opnca-r), the R package for the open-source
+[opnca](https://github.com/mantra-opnca/opnca) engine. Each run produces a replayable
+bundle: input snapshot, R script, settings, results and a hashed manifest. Completed runs
+can then be published into a Word report
+([quartifyr](https://github.com/jprybylski/quartifyr) + reportifyr) or a PowerPoint deck
+([deckifyr](https://github.com/jprybylski/deckifyr)).
 
 ## Guides
 
 - **Website:** [jprybylski.github.io/opncafyr](https://jprybylski.github.io/opncafyr/):
   installation on macOS and Windows (online or offline), a two-analyte walkthrough with
   a practice file, guides and reference.
+- **opnca-r:** [mantra-opnca.github.io/opnca-r](https://mantra-opnca.github.io/opnca-r/):
+  the calculations, their settings and the R functions.
 - **In the app:** the [user guide](docs/user-guide/index.md), under **Guide** in the
   app's left-hand navigation. It ships with the app and works without a network.
 
