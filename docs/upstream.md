@@ -39,6 +39,14 @@ comments on #15/#16, #27, #28, #32, #33 and #34.
 
 Gaps still open after 0.3.1: a killed save leaves `.opnca-save.lock/` for 600 s (#46).
 
+v0.3.5 (2026-12-09) and v0.3.6 (2026-12-10) prepare the package for CRAN (opnca-r#12). We
+filed nothing for them. The launcher's API, flags and `artifacts.json` schema are unchanged.
+Three things matter here: cancelling an analysis job right after it starts always stops its
+worker; the vendored source build (`repair --build-from-source`) no longer runs the
+`document` binary; and its `configure` runs no `tar` or `xz`, which could hang on Windows.
+opncafyr keeps installing opnca-r from its GitHub release, not CRAN: the release has the
+manifest, one binary per platform and files that don't change.
+
 Select assets by `manifest.json` fields, never by file name. Since v0.2.7 every binary is
 `opnca_<ver>_R<minor>_<platform>-<arch>.<ext>`. Rename it to `opnca_<ver>.<ext>` before
 `R CMD INSTALL` or a renv cellar restore.

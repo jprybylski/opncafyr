@@ -20,6 +20,10 @@ All notable changes to this project are documented here. The format follows
   the tutorial editor lists them under the app's name.
 
 ### Changed
+- **opnca-r 0.3.6**, its CRAN-readiness release. Cancelling an analysis right after
+  starting it now always stops its worker process. `repair --build-from-source` compiles
+  less and no longer depends on Windows' own `tar.exe`, which could hang. Calculations, the
+  saved files' format and the platform minimums are unchanged.
 - **Deck setup relies on deckifyr for a template's images** (#80). deckifyr 0.3.9
   ([deckifyr#103](https://github.com/jprybylski/deckifyr/issues/103)) is pinned, and its
   `init --from-dir` copies the files a deck template's design and layouts refer to, such
