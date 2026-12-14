@@ -41,6 +41,10 @@ All notable changes to this project are documented here. The format follows
   background image.
 
 ### Fixed
+- **The container image builds again.** Ubuntu had replaced locked package versions with
+  security updates, so the build couldn't find them. The locks in `container/apt/` now name
+  the current versions, including updates to OpenSSL, git, Kerberos and the CA certificates,
+  and to packages that come with the base image.
 - **Installing works again on Windows, Apple silicon and Linux.** Posit Package Manager
   rebuilt 14 pinned R package binaries (bslib, cachem, gert, here, htmltools, later,
   pkgbuild, roxygen2, scales, withr, xml2 and yaml, on some platforms) and replaced the
