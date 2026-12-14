@@ -11,9 +11,7 @@
 # linux_inner.sh in it with `--network none`. The preflight's negative leg uses a second image
 # with one package removed. check_trace.py then fails on any connection attempt in the trace.
 #
-# opnca-r is private: the bundle build needs GH_TOKEN (its Linux binary, opnca-r 0.3.3), and
-# the flow leg runs two real opnca-r analyses, replays them and publishes a DOCX and a PPTX.
-#   env: GH_TOKEN  read access to the private opnca-r release
+# The flow leg runs two real opnca-r analyses, replays them and publishes a DOCX and a PPTX.
 set -euo pipefail
 
 ARCH="$1"
@@ -34,8 +32,6 @@ rm -rf "$WORK"
 mkdir -p "$WORK"
 VERSION="$(cat "$REPO/VERSION")"
 fail() { echo "::error::$*"; exit 1; }
-
-[ -n "${GH_TOKEN:-}" ] || { echo "::error::GH_TOKEN (read access to the opnca-r release) is required"; exit 1; }
 
 # The Gate 2 flow driver and the fixture helpers it imports, in the repository layout.
 mkdir -p "$WORK/flow/scripts/offline" "$WORK/flow/tests/fixtures/opnca-r"

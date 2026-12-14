@@ -29,11 +29,9 @@ Start Menu shortcut (Windows).
 **Linux** (Ubuntu 24.04, x86_64 or aarch64) has its own section below: it installs from an
 offline bundle, as an ordinary user, and is reached through an SSH forward or an IDE proxy.
 
-opnca-r's release is private. An online install downloads it through the GitHub API
-when `GH_TOKEN` (or `GITHUB_TOKEN`) is set to a token that can read it. Otherwise, put
-the pinned opnca-r files (`manifest.json` and the binary for your platform, from the
-release) in a folder and pass `--assets <folder>`. Without either, the install stops
-before changing anything, with an error naming `opnca-r`.
+Every pinned file, opnca-r included, downloads from its public source without an account or
+a token. A file that can't be downloaded stops the install before it changes anything, with
+an error naming the component.
 
 Options for `install` and `repair`:
 
@@ -255,19 +253,18 @@ Then run `install.sh` or `install.bat` from `dist/opncafyr-installer-<version>/`
 That folder includes the generated `bootstrap.tsv`, `payload.json`, wheel and pins;
 `installer/install.sh` in the checkout does not. The installer zip contains the
 installer, while `bundle --archive` produces a separate, platform-specific zip with
-all pinned assets. The full build requires access to the private opnca-r release
-(`--assets` or `GH_TOKEN`/`GITHUB_TOKEN`) and the public pinned downloads.
+all pinned assets. The full build requires access to
+the public pinned downloads.
 
 Any connected Mac, Windows PC or Linux machine can build a bundle for any supported platform:
 
 ```sh
 # macOS, for Windows users:
-./install.sh bundle --platform windows-x86_64 --out bundles --archive \
-    --assets <folder with the opnca-r files>        # or set GH_TOKEN
+./install.sh bundle --platform windows-x86_64 --out bundles --archive
 ```
 ```bat
 rem Windows, for Mac users:
-install.bat bundle --platform macos-arm64 --out bundles --archive --assets <folder>
+install.bat bundle --platform macos-arm64 --out bundles --archive
 ```
 
 - `--platform`: `windows-x86_64`, `macos-arm64`, `macos-x86_64`, `linux-x86_64` or
@@ -284,7 +281,7 @@ install.bat bundle --platform macos-arm64 --out bundles --archive --assets <fold
 
 The builder fetches every file from its original source and checks each against the
 pins. Your organisation assembles the bundle itself, so it is not a copy we redistribute
-(#43). opnca-r is private: provide its release files with `--assets`, or set `GH_TOKEN`.
+(#43).
 A macOS or Windows bundle is about 550 MB.
 
 Contents of `opncafyr-bundle-<version>-<platform>/`:
@@ -374,8 +371,6 @@ with `install.sh bundle … --mirror mirror.toml`.
   public origin.
 - The binary paths (`bin/windows/contrib/4.6`, `bin/macosx/…/contrib/4.6`) must be
   proxied, not only `src/contrib`.
-- The private opnca-r release must be uploaded to the mirror by the site, under the same
-  file names.
 - Mirror credentials, if any, come from the user's `~/.netrc` (`%USERPROFILE%\_netrc`),
   never from `mirror.toml`.
 - For HTTPS through a TLS-inspecting proxy, use `--cacert`.

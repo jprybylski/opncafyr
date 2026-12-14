@@ -53,19 +53,6 @@ If the installer stops with an error, it changes nothing: your previous install,
 {: .tip }
 > To start opncafyr from the Dock, drag **opncafyr** from that Applications folder onto the Dock.
 
-## If the installer stops at opnca-r
-
-The opnca-r release is not public, so the installer may not be able to download it. It then stops before changing anything, with an error that names `opnca-r`.
-
-1. Ask the person who gave you the installer for the opnca-r files, and put them together in one folder.
-2. In the same Terminal window, run the installer again with that folder. Type the start of the command, then drag the folder onto the window to fill in its path:
-
-   ```sh
-   ./install.sh install --assets "<folder with the opnca-r files>"
-   ```
-
-The installer checks these files against the same fingerprints as any download, so a wrong or changed file is refused.
-
 ## Optional: slide previews with LibreOffice
 
 LibreOffice is optional. Without it, PowerPoint decks still build, but without slide previews, and the **Tools** card says "Slide previews unavailable: LibreOffice is not installed." That message is not a fault.

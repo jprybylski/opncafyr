@@ -42,7 +42,7 @@ PRESET = {
 @pytest.fixture(scope="module")
 def session(runtime, tmp_path_factory):
     if not (runtime.has("rscript") and runtime.r_library is not None):
-        pytest.skip("runtime has no Rscript/opnca-r (OPNCA_R_RELEASE_TOKEN not set in CI?)")
+        pytest.skip("runtime has no Rscript/opnca-r")
     sample = runtime.r_library / "opnca" / "extdata" / "cohort_sample.csv"
     run = tmp_path_factory.mktemp("run") / "20261106T120000Z-h001"
     (run / "input").mkdir(parents=True)

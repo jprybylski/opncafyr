@@ -6,7 +6,7 @@ found were filed as follow-ups. The opncafyr issues that depend on them carry th
 `upstream-blocked` label, and adapter-side requirements from the review are recorded as
 comments on #15/#16, #27, #28, #32, #33 and #34.
 
-## mantra-opnca/opnca-r (private)
+## mantra-opnca/opnca-r (public since December 2026)
 
 | Issue | What | Status | Needed by |
 |---|---|---|---|
@@ -38,6 +38,14 @@ comments on #15/#16, #27, #28, #32, #33 and #34.
 | [#63](https://github.com/mantra-opnca/opnca-r/issues/63) | Guidance hook for an embedding launcher: `data-target` on the Export rail button and Save to run folder, a same-origin `postMessage` highlight, the `opnca.run.saved` condition, ids listed in health (ADR 0013) | Done (PR #64, v0.3.4, 2026-11-17, pinned in #77); its health lists every id our descriptor declares (`tests/integration/proxy/test_opnca_proxy.py`). `opnca.run.saved` follows the run's `config_id`, a hash of its settings: re-running with the same settings shows the same saved run. The same release links Windows' `synchronization` library, which Rust 1.100 needs to build | #77 |
 
 Gaps still open after 0.3.1: a killed save leaves `.opnca-save.lock/` for 600 s (#46).
+
+v0.3.5 (2026-12-09) and v0.3.6 (2026-12-10) prepare the package for CRAN (opnca-r#12). We
+filed nothing for them. The launcher's API, flags and `artifacts.json` schema are unchanged.
+Three things matter here: cancelling an analysis job right after it starts always stops its
+worker; the vendored source build (`repair --build-from-source`) no longer runs the
+`document` binary; and its `configure` runs no `tar` or `xz`, which could hang on Windows.
+opncafyr keeps installing opnca-r from its GitHub release, not CRAN: the release has the
+manifest, one binary per platform and files that don't change.
 
 Select assets by `manifest.json` fields, never by file name. Since v0.2.7 every binary is
 `opnca_<ver>_R<minor>_<platform>-<arch>.<ext>`. Rename it to `opnca_<ver>.<ext>` before

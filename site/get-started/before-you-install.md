@@ -30,8 +30,6 @@ Each run is saved with a record of exactly what went into it, so it can be repla
 
 opncafyr is pre-release software. There is no public download page yet: you get the installer, a zip file named `opncafyr-installer-<version>.zip`, from the person who supports opncafyr at your site.
 
-The installer also needs the opnca-r release, which is not public. Ask whoever provides your opncafyr install how you get access to it. They may give you a folder of opnca-r files to use during the install; the install pages show what to do with it.
-
 ## Supported computers
 
 | | Supported | Not supported |

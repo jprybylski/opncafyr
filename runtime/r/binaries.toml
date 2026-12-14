@@ -403,7 +403,7 @@ sha256 = "722ed6c5ae9743d4a2302be03c9c711832bb537404e82a4754c94e966bf2af1f"
 [packages."bslib".macos-arm64]
 version = "0.12.0"
 url = "https://packagemanager.posit.co/cran/2026-11-16/bin/macosx/sonoma-arm64/contrib/4.6/bslib_0.12.0.tgz"
-sha256 = "c3a67db25c7b0f75e51f46c08940a061e6a4a08e6d84f4eae113c9725016ccaf"
+sha256 = "36ab59f05c708a8d41161bd5253f14c1bb89333061b76954a0c808ad65af6a37"
 
 [packages."bslib".macos-x86_64]
 version = "0.12.0"
@@ -413,7 +413,7 @@ sha256 = "3398fac006591f1350b64fbdc541017e14e18b4c58e6de8cca2f088c8d3fe1e5"
 [packages."bslib".windows-x86_64]
 version = "0.12.0"
 url = "https://packagemanager.posit.co/cran/2026-11-16/bin/windows/contrib/4.6/bslib_0.12.0.zip"
-sha256 = "7b32cc2d323be6289700fc8faf32d8a9c80dfddceb20d31563f7c30ba2ee0e33"
+sha256 = "7d9844edcce1f47b29e9944faffcd32d63617e5f58028637bf6f6279ca39beb8"
 
 [packages."bslib".linux-x86_64]
 version = "0.12.0"
@@ -453,7 +453,7 @@ sha256 = "7904fb5c11a4929ce8c08da8fe8b5ec53ced18cbaf52e60fb13762805848d32d"
 [packages."cachem".linux-aarch64]
 version = "1.1.0"
 url = "https://packagemanager.posit.co/cran/__linux__/noble/2026-11-16/src/contrib/cachem_1.1.0.tar.gz"
-sha256 = "dcc2389098c26a1530853c4c3e1066e5310972e6a60a41eff1a202c31bb2ca13"
+sha256 = "ddf72d18a07a03c68f5af77877ec42d100fc563c3ac9ffaa189ad1e8f52b2d37"
 
 [packages."cachem".source]
 version = "1.1.0"
@@ -1318,7 +1318,7 @@ sha256 = "fe381f597c047a5847cc1bc5895663bf7d768e91cd37681585885eb7cc7c6964"
 [packages."gert".linux-x86_64]
 version = "2.5.0"
 url = "https://packagemanager.posit.co/cran/__linux__/noble/2026-11-16/src/contrib/gert_2.5.0.tar.gz"
-sha256 = "ab2303a04bc4ee1c81c9e8f207ce580819165dd96f1260d31e11d34a8748b3ac"
+sha256 = "545575bcd72015a37bf221fa70a3239c27b22b095850cdd13e19963ba5b3cfbd"
 
 [packages."gert".linux-aarch64]
 version = "2.5.0"
@@ -1443,7 +1443,7 @@ sha256 = "d9ba4fba43f6d5e99a30b678f9327a5fff9d0fa5908c971e451dfa2a3ae0ff33"
 [packages."here".linux-aarch64]
 version = "1.0.2"
 url = "https://packagemanager.posit.co/cran/__linux__/noble/2026-11-16/src/contrib/here_1.0.2.tar.gz"
-sha256 = "b5a12cb9d1926e8820c68bc4b6f9c6049443530975eb8b672e7d7d62ef68eb4a"
+sha256 = "84e1c019b9bc180aefc9d78d4bcf49250a017d9423097f3de3545767d6ee7b2c"
 
 [packages."here".source]
 version = "1.0.2"
@@ -1533,7 +1533,7 @@ sha256 = "841d0641299de9cca037a0b621af1696b4a8416b9bd5c697879772cc2f65c430"
 [packages."htmltools".linux-aarch64]
 version = "0.5.9"
 url = "https://packagemanager.posit.co/cran/__linux__/noble/2026-11-16/src/contrib/htmltools_0.5.9.tar.gz"
-sha256 = "fa7507f8372a1f241e62e9e08d18f5c185e49fc17066253ae992df4759fb1c37"
+sha256 = "40b896efabeaf3585a33ddb7f6329f1b33a31c380ead6ff894df227869a19f9a"
 
 [packages."htmltools".source]
 version = "0.5.9"
@@ -1773,7 +1773,7 @@ sha256 = "16529bd56a2c90fb7611616eda28df4cf695e695040d51638c43b10d1acd99c2"
 [packages."later".linux-aarch64]
 version = "1.4.8"
 url = "https://packagemanager.posit.co/cran/__linux__/noble/2026-11-16/src/contrib/later_1.4.8.tar.gz"
-sha256 = "eeda51f103ebffe6fa7dbba4cdff0bbd3f0a4e7bf548ade976cea60e4be8f5d1"
+sha256 = "0028a76ffe55af2e29567aeec0251dc53d0501b25d3ff1c4afab7e57455a7507"
 
 [packages."later".source]
 version = "1.4.8"
@@ -2113,7 +2113,7 @@ sha256 = "d67a3746698206b56c2f8e5457e48343ade87e86cbbf77d564931aa4f9cc0e4e"
 [packages."pkgbuild".macos-arm64]
 version = "1.4.8"
 url = "https://packagemanager.posit.co/cran/2026-11-16/bin/macosx/sonoma-arm64/contrib/4.6/pkgbuild_1.4.8.tgz"
-sha256 = "0c97a41192d09899e203e81a756fde33f452baa46ccdb2fa816cb64bcb7c4466"
+sha256 = "260fb7e1ff6ffc1c56e9347cd199e5f8dfda3b1df40117515bdc6d8d095acecd"
 
 [packages."pkgbuild".macos-x86_64]
 version = "1.4.8"
@@ -2758,7 +2758,7 @@ sha256 = "8cda5e740932550dea051d6a7b623a9783c8afca2b06183a5137329f65f61eaf"
 [packages."roxygen2".linux-x86_64]
 version = "8.1.1"
 url = "https://packagemanager.posit.co/cran/__linux__/noble/2026-11-16/src/contrib/roxygen2_8.1.1.tar.gz"
-sha256 = "ec21d8e6b1721da1107243f1a66e836bfca634c10cee1b096c3e80b6a4db6aac"
+sha256 = "27a4083ebfb399a4ecce630efdb4552c21fa0181160971d9953ae55f40242b22"
 
 [packages."roxygen2".linux-aarch64]
 version = "8.1.1"
@@ -2863,7 +2863,7 @@ sha256 = "5f986adaf29a5565fbc28771b5961cd3427d317f0a3e8607ce93caf49f6b9cce"
 [packages."scales".macos-arm64]
 version = "1.4.0"
 url = "https://packagemanager.posit.co/cran/2026-11-16/bin/macosx/sonoma-arm64/contrib/4.6/scales_1.4.0.tgz"
-sha256 = "1509c5d3c90a04618239722e66e166f77604136f56b2ce594e630b718a71494d"
+sha256 = "685bbad58a12a36014789e7b2d4f0cda2866e705ac2de6b1133da7ffaa93162a"
 
 [packages."scales".macos-x86_64]
 version = "1.4.0"
@@ -2873,7 +2873,7 @@ sha256 = "8c1803dd27282039ed7305d7d8d8a7d3c58eb4bcda13150e2dbf9f0c8473382c"
 [packages."scales".windows-x86_64]
 version = "1.4.0"
 url = "https://packagemanager.posit.co/cran/2026-11-16/bin/windows/contrib/4.6/scales_1.4.0.zip"
-sha256 = "a595810bcffce2d40d831d2696ddc6bacdd1afaaeb30ea3f594b506c29e491a8"
+sha256 = "200d3ad7b5c7add8400a23c0f6ce9a5742686516daeb2690cf530544630a7bac"
 
 [packages."scales".linux-x86_64]
 version = "1.4.0"
@@ -3663,7 +3663,7 @@ sha256 = "e7f8ae4ec98d75ff14fe98e5e39ab487d8957fca9e7d43621ab21abe7635d812"
 [packages."withr".linux-aarch64]
 version = "3.0.3"
 url = "https://packagemanager.posit.co/cran/__linux__/noble/2026-11-16/src/contrib/withr_3.0.3.tar.gz"
-sha256 = "5b931cfcac52029eb4555505e376ec7ff231f7fd9c69802479431a5645f150dc"
+sha256 = "ab9af79f7bb2d754ef8770d64d8212ac097ed8a93cc29e6fb5a7e0ff41395fbb"
 
 [packages."withr".source]
 version = "3.0.3"
@@ -3723,7 +3723,7 @@ sha256 = "6c49cdd1636bb7cb75e99a5432a74f059ea78e9855b01f8511b91c9bd184c3f5"
 [packages."xml2".linux-aarch64]
 version = "1.6.0"
 url = "https://packagemanager.posit.co/cran/__linux__/noble/2026-11-16/src/contrib/xml2_1.6.0.tar.gz"
-sha256 = "531b07694a1730679fc8cbdad787a3075b1264c2c90279bf6d51e03daa010527"
+sha256 = "54a59bb11c67a3d7177834896dfaa5fe25e394264d3890218c6bdd24e40a46ca"
 
 [packages."xml2".source]
 version = "1.6.0"
@@ -3753,7 +3753,7 @@ sha256 = "63481b0b937d1b77dbadef0ee6680581417dedddec7d25d3155a2831e5ccd42c"
 [packages."yaml".linux-aarch64]
 version = "2.3.12"
 url = "https://packagemanager.posit.co/cran/__linux__/noble/2026-11-16/src/contrib/yaml_2.3.12.tar.gz"
-sha256 = "b1a16d7a1f8b88ff65158cb853804989c6fb63e33949f0be626d68e8db77f0d3"
+sha256 = "c5e7390b61f2fa3de096ec4ab11f4d6af524a7856d83ca01e67efe7fe3c8d014"
 
 [packages."yaml".source]
 version = "2.3.12"

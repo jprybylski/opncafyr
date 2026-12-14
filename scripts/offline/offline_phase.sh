@@ -15,8 +15,7 @@
 #      and completed, then publish, render the DOCX report and build the PPTX deck. Every
 #      tool process is started by the launcher's adapters, which apply the offline
 #      settings themselves: the driver runs with a clean environment, so none of the
-#      install's variables reach it. Without opnca-r (no release token) the runs stop at
-#      the snapshot and stand-in runs are published.
+#      install's variables reach it. A flow that ran without opnca-r fails the job.
 set -euo pipefail
 
 if [[ $# -ne 2 ]]; then
@@ -39,6 +38,7 @@ env -i HOME="$HOME" PATH=/usr/bin:/bin TMPDIR="$WORK/flow-tmp" LANG=C.UTF-8 \
   OPNCAFYR_RUNTIME_FILE="$WORK/install/runtime/runtime.json" OPNCAFYR_APP_ROOT="$WORK/app" \
   "$WORK/install/envs/launcher/.venv/bin/python" "$REPO/scripts/offline/flow_check.py" "$WORK/flow" \
   --results "$RESULTS"
+grep -q '"opnca": true' "$RESULTS/flow.json" || { echo "FAIL: the flow ran without opnca-r" >&2; exit 1; }
 echo "   flow: $((SECONDS - START)) s"
 echo "{\"step\": \"flow\", \"seconds\": $((SECONDS - START))}" >> "$RESULTS/timings.jsonl"
 

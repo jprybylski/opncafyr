@@ -41,8 +41,8 @@ def _source_args(p: argparse.ArgumentParser) -> None:
         action="append",
         default=[],
         metavar="DIR",
-        help="a folder of pinned files to use before downloading (e.g. the private opnca-r "
-        "binary); may be repeated",
+        help="a folder of pinned files to use before downloading (e.g. the opnca-r "
+        "release files); may be repeated",
     )
     p.add_argument(
         "--mirror",

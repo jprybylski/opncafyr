@@ -81,8 +81,7 @@ jobs:
         run: uv run --group ui pytest -m ui tests/ui -v
 
   # #16: opnca-r and deckifyr from their pinned releases behind the /apps/<tool>/ proxy.
-  # macOS 15, the supported minimum (ADR 0003). opnca-r is private:
-  # without the OPNCA_R_RELEASE_TOKEN secret its half is skipped with a warning.
+  # macOS 15, the supported minimum (ADR 0003).
   integration-proxy:
     name: proxy harness (macOS 15 arm64)
     runs-on: macos-15
@@ -104,31 +103,17 @@ jobs:
           print(f"DECKIFYR_VERSION={p['packages']['deckifyr']['version']}")
           print(f"DECKIFYR_WHEEL={p['packages']['deckifyr']['wheel']}")
           PY
-      - name: Check for the opnca-r release token
-        id: opnca
-        env:
-          TOKEN: ${{ secrets.OPNCA_R_RELEASE_TOKEN }}
-        run: |
-          if [ -n "$TOKEN" ]; then
-            echo "enabled=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "enabled=false" >> "$GITHUB_OUTPUT"
-            echo "::warning title=opnca-r skipped::OPNCA_R_RELEASE_TOKEN is not set, so the opnca-r half of the proxy harness did not run. Add a read-only token for mantra-opnca/opnca-r as a repository secret."
-          fi
       - uses: r-lib/actions/setup-r@v2
-        if: steps.opnca.outputs.enabled == 'true'
         with:
           r-version: ${{ env.R_VERSION }}
           use-public-rspm: true
       - name: Install opnca-r's server packages into the private library
-        if: steps.opnca.outputs.enabled == 'true'
         run: |
           mkdir -p rt/rlib
           Rscript -e 'install.packages(c("plumber2", "httpuv", "reqres", "jsonlite", "processx", "R6"), lib = "rt/rlib")'
       - name: Download and verify opnca-r (selected by manifest fields)
-        if: steps.opnca.outputs.enabled == 'true'
         env:
-          GH_TOKEN: ${{ secrets.OPNCA_R_RELEASE_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p dl/opnca
           gh release download "v$OPNCA_VERSION" -R mantra-opnca/opnca-r -p manifest.json -D dl/opnca
@@ -141,8 +126,7 @@ jobs:
         run: gh release download "v$DECKIFYR_VERSION" -R jprybylski/deckifyr -p "$DECKIFYR_WHEEL" -D dl/deckifyr
       - name: Build the runtime record
         run: |
-          args=(--out rt --deckifyr-wheel "dl/deckifyr/$DECKIFYR_WHEEL")
-          if [ "${{ steps.opnca.outputs.enabled }}" = "true" ]; then args+=(--opnca-dir dl/opnca); fi
+          args=(--out rt --deckifyr-wheel "dl/deckifyr/$DECKIFYR_WHEEL" --opnca-dir dl/opnca)
           echo "OPNCAFYR_RUNTIME_FILE=$(uv run --group integration python tests/integration/proxy/prepare_runtime.py "${args[@]}")" >> "$GITHUB_ENV"
       - name: Proxy harness and R-backed workflow tests
         run: uv run --group integration pytest -m integration tests/integration -rs
@@ -153,8 +137,7 @@ jobs:
   # strace, and any connection attempt that leaves the machine fails the job
   # (docs/offline.md). #51: the offline phase ends with the Gate 2 flow through the
   # launcher's APIs and adapters (import -> clean -> map -> one run per analyte -> replay
-  # -> publish -> report -> deck). opnca-r is private: without OPNCA_R_RELEASE_TOKEN it is
-  # not built, and the runs stop at the snapshot, with a warning.
+  # -> publish -> report -> deck).
   offline:
     name: offline install and run (Ubuntu 24.04, network blocked)
     runs-on: ubuntu-24.04
@@ -167,36 +150,12 @@ jobs:
           import tomllib
           p = tomllib.load(open("runtime/pins.toml", "rb"))
           print(f"UV_VERSION={p['uv']['version']}")
-          print(f"OPNCA_VERSION={p['packages']['opnca-r']['version']}")
           PY
       - uses: astral-sh/setup-uv@v6
         with:
           version: ${{ env.UV_VERSION }}
-      - name: Check for the opnca-r release token
-        id: opnca
-        env:
-          TOKEN: ${{ secrets.OPNCA_R_RELEASE_TOKEN }}
-        run: |
-          if [ -n "$TOKEN" ]; then
-            echo "enabled=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "enabled=false" >> "$GITHUB_OUTPUT"
-            echo "::warning title=opnca-r skipped::OPNCA_R_RELEASE_TOKEN is not set, so the offline job did not build opnca-r, and the flow published stand-in runs instead of opnca-r runs."
-          fi
-      - name: Download the opnca-r vendored source tarball
-        if: steps.opnca.outputs.enabled == 'true'
-        env:
-          GH_TOKEN: ${{ secrets.OPNCA_R_RELEASE_TOKEN }}
-        run: |
-          gh release download "v$OPNCA_VERSION" -R mantra-opnca/opnca-r \
-            -p "opnca_${OPNCA_VERSION}-vendored.tar.gz" -D dl
       - name: Fetch and verify every pinned asset (online phase)
-        run: |
-          args=(--out assets)
-          if [ "${{ steps.opnca.outputs.enabled }}" = "true" ]; then
-            args+=(--opnca-vendored "dl/opnca_${OPNCA_VERSION}-vendored.tar.gz")
-          fi
-          python3 scripts/offline/fetch.py "${args[@]}"
+        run: python3 scripts/offline/fetch.py --out assets
       - name: Install the pinned R and the system libraries (online prerequisites)
         run: |
           sudo apt-get update -qq

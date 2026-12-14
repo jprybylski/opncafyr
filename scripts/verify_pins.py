@@ -26,9 +26,9 @@ Without ``--network`` it checks that:
   an https URL and a SHA-256, and the tools list carries the pinned deckifyr wheel. Run
   as a script, it also checks that the file matches the locks (``pin_wheels.py --check``).
 
-With ``--network`` it downloads each URL (streaming) and compares the SHA-256. Assets on
-private GitHub repositories are fetched through the API with ``GH_TOKEN`` or
-``GITHUB_TOKEN``; without a token they are reported as skipped, not passed.
+With ``--network`` it downloads each URL (streaming) and compares the SHA-256. Assets of a pin
+marked ``private = true`` (none today) are fetched through the GitHub API with ``GH_TOKEN``
+or ``GITHUB_TOKEN``; without a token they are reported as skipped, not passed.
 """
 
 from __future__ import annotations

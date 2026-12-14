@@ -18,7 +18,7 @@ in the offline job, the active install in the installer legs. The fixture's clea
 steps, mapping and run choices come from ``tests/nca_helpers.py`` (the same ones the Gate 2
 integration test uses), so ``tests/`` must sit next to ``scripts/`` as in the repository.
 
-Without opnca-r (no release token) the flow goes as far as the two snapshots, then
+Without opnca-r (a partial runtime) the flow goes as far as the two snapshots, then
 publishes stand-in completed runs (``tests/publish_helpers.py``) so the report and deck
 still run. The summary says so.
 

@@ -35,20 +35,6 @@ If your computer cannot reach the internet, or your organisation blocks download
 3. Wait until it says it has finished.
 4. Start opncafyr from the **opncafyr** shortcut on your Desktop or in the Start Menu.
 
-## If the installer stops at opnca-r
-
-opnca-r is not public, so the installer may not be able to download it. If the installer stops with an error that names `opnca-r`, nothing has been changed. Ask the person who gave you the installer for the opnca-r files. Put them in one folder, then run the install again with that folder:
-
-```sh
-./install.sh install --assets "<folder with the opnca-r files>"
-```
-
-On Windows, open **Command Prompt** in the installer folder and run:
-
-```bat
-install.bat install --assets "<folder with the opnca-r files>"
-```
-
 ## Starting and quitting the app
 
 - Starting the app opens a new tab in your web browser with the **Home** page.

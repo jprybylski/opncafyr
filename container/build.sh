@@ -4,10 +4,9 @@
 #   container/build.sh [--full] [--platform linux-x86_64|linux-aarch64] [--tag NAME]
 #                      [--assets DIR] [--apt-mirror URL] [--no-check]
 #
-# Every build argument comes from runtime/pins.toml (scripts/container_args.py). opnca-r is
-# private: the token is passed as a BuildKit secret, taken from GH_TOKEN or `gh auth token`,
-# and never lands in a layer. With --assets DIR (a folder from scripts/offline/fetch.py,
-# fetched and verified elsewhere) nothing is downloaded and no token is needed.
+# Every build argument comes from runtime/pins.toml (scripts/container_args.py). With
+# --assets DIR (a folder from scripts/offline/fetch.py, fetched and verified elsewhere)
+# no pinned file is downloaded.
 # The default platform is this machine's; another one runs under emulation (slow).
 # --apt-mirror takes Ubuntu packages from a mirror (same signatures, same locked versions).
 # Afterwards scripts/container/check_image.sh runs unless --no-check.
@@ -55,12 +54,6 @@ argv=(docker buildx build "$REPO" --file "$REPO/container/Dockerfile"
   "${build_args[@]}")
 if [[ -n "$assets" ]]; then
   argv+=(--build-context "assets=$assets")
-else
-  if [[ -z "${GH_TOKEN:-}" ]]; then
-    GH_TOKEN="$(gh auth token)"
-  fi
-  export GH_TOKEN
-  argv+=(--secret id=gh_token,env=GH_TOKEN)
 fi
 "${argv[@]}"
 echo "built $tag"

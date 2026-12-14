@@ -1,7 +1,7 @@
 # The private container image (#42): build on native amd64 and arm64 runners, check,
 # push to the private GHCR package, then test cloud container mode with Docker and Podman.
 #
-# This repository is public and the image holds private opnca-r, so:
+# This repository is public, and the image is not for redistribution until #43 is decided, so:
 # - never on pull_request (a fork's workflow could read caches or push);
 # - build cache only in the private GHCR cache package, never type=gha (Actions caches
 #   can be restored by fork PRs) and nothing uploaded with upload-artifact (public);
@@ -57,7 +57,7 @@ jobs:
               exit 1
             }
             if [ "$vis" != private ]; then
-              echo "::error::ghcr.io/jprybylski/$pkg is $vis. It must be private: the image contains private opnca-r."
+              echo "::error::ghcr.io/jprybylski/$pkg is $vis. It must be private until its redistribution is decided (#43)."
               exit 1
             fi
             echo "$pkg: private"
@@ -96,13 +96,7 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Require the opnca-r release token
-        env:
-          TOKEN: ${{ secrets.OPNCA_R_RELEASE_TOKEN }}
-        run: test -n "$TOKEN" || { echo "::error::OPNCA_R_RELEASE_TOKEN is required"; exit 1; }
       - name: Build slim and full
-        env:
-          OPNCA_TOKEN: ${{ secrets.OPNCA_R_RELEASE_TOKEN }}
         run: |
           args=()
           while IFS= read -r line; do args+=("$line"); done \
@@ -111,19 +105,14 @@ jobs:
             docker buildx build . --file container/Dockerfile --target "$target" \
               --platform "linux/${{ matrix.arch }}" --load --tag "opncafyr:$target" \
               --provenance=false --sbom=false \
-              --secret id=gh_token,env=OPNCA_TOKEN \
               --build-arg "GIT_SHA=$GITHUB_SHA" --build-arg "APT_MIRROR=${{ matrix.apt_mirror }}" \
               "${args[@]}" \
               --cache-from "type=registry,ref=$CACHE:${{ matrix.arch }}" \
               --cache-to "type=registry,ref=$CACHE:${{ matrix.arch }},mode=max"
           done
       - name: Check slim
-        env:
-          GH_TOKEN: ${{ secrets.OPNCA_R_RELEASE_TOKEN }}
         run: scripts/container/check_image.sh opncafyr:slim slim
       - name: Check full
-        env:
-          GH_TOKEN: ${{ secrets.OPNCA_R_RELEASE_TOKEN }}
         run: scripts/container/check_image.sh opncafyr:full full
       - name: Push by commit and architecture
         run: |

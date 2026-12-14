@@ -29,7 +29,7 @@ The installer sets opncafyr up for your user account only. It brings its own pin
   <li><a href="{{ '/guides/offline-install/' | relative_url }}"><strong>No internet access?</strong>Install from a verified offline bundle your IT team prepares.</a></li>
 </ul>
 
-Check [Before you install]({{ '/get-started/before-you-install/' | relative_url }}) first: opncafyr is not publicly released yet, the installer needs access to the opnca-r release, and some organisations' application controls block programs in user folders until IT allows them.
+Check [Before you install]({{ '/get-started/before-you-install/' | relative_url }}) first: opncafyr is not publicly released yet, and some organisations' application controls block programs in user folders until IT allows them.
 
 ## How the work flows
 

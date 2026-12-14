@@ -10,7 +10,7 @@ and why. Edges come from each tool's DESCRIPTION / pyproject at the pinned relea
 launcher (opncafyr)        uv 0.13.7 ─► Python 3.13.18 ─► launcher venv (uv.lock)
  │
  ├─ opnca adapter ────────► R 4.6.2 ─► private library (runtime/r/renv.lock)
- │                                       └─ opnca 0.3.4 (binary, cellar)
+ │                                       └─ opnca 0.3.6 (binary, cellar)
  │                                          + R6, plumber2, httpuv, reqres, jsonlite, processx
  │
  ├─ deckifyr adapter ─────► tools venv (runtime/python/tools/uv.lock)
@@ -32,7 +32,7 @@ launcher (opncafyr)        uv 0.13.7 ─► Python 3.13.18 ─► launcher venv 
                             (go-git), so it needs no Git
 
 repair path only (ADR 0004): Rust 1.99.1 (+ Rtools45 on Windows, Command Line Tools on
-macOS) to build opnca_0.3.4-vendored.tar.gz
+macOS) to build opnca_0.3.6-vendored.tar.gz
 ```
 
 ## Components
@@ -40,7 +40,7 @@ macOS) to build opnca_0.3.4-vendored.tar.gz
 | Component | Needs | Pinned as | Notes |
 |---|---|---|---|
 | Launcher | uv, Python 3.13 | `[uv]`, `[python]`, `[python_envs.launcher]` (repo `uv.lock`) | fastapi, uvicorn, httpx, pydantic, jsonschema, pyyaml, platformdirs, psutil, blake3 (reportifyr sidecar hashes, #30) |
-| opnca-r 0.3.4 | R ≥ 4.2 (we pin 4.6.2); R6; for the web app (`scripts/serve.R`): plumber2 ≥ 0.2.0, httpuv, reqres, jsonlite, processx | `[packages.opnca-r]`: `manifest.json`, one binary per platform, vendored source tarball | Binary chosen from `manifest.json` by fields (`opncafyr.adapters.opnca.release`). Its web app packages are only `Suggests`, so `scripts/lock_r.R` adds them. Source build needs Cargo, rustc ≥ 1.87.0, xz. |
+| opnca-r 0.3.6 | R ≥ 4.2 (we pin 4.6.2); R6; for the web app (`scripts/serve.R`): plumber2 ≥ 0.2.0, httpuv, reqres, jsonlite, processx | `[packages.opnca-r]`: `manifest.json`, one binary per platform, vendored source tarball | Binary chosen from `manifest.json` by fields (`opncafyr.adapters.opnca.release`). Its web app packages are only `Suggests`, so `scripts/lock_r.R` adds them. Source build needs Cargo, rustc ≥ 1.87.0, xz. |
 | deckifyr 0.3.9 | Python ≥ 3.10; python-pptx, pydantic, PyYAML, Pillow; extras `web` (fastapi, uvicorn) and `preview` (pymupdf) | `[packages.deckifyr]` wheel; tools venv | Calls Rscript (flextable `.rds`), quarto and soffice. The adapter passes absolute `--rscript-bin`, `--quarto-bin`, `--soffice-bin` with `--trusted-binaries-only`. `deckifyr build` needs none of LibreOffice. Its R wrapper package is not installed. |
 | quartifyr 0.3.4 | R ≥ 4.1; cli, jsonlite, openssl, quarto (R pkg), withr, processx, pyro, reportifyr, yaml; Quarto ≥ 1.6.36; Python: python-docx, PyYAML | `[packages.quartifyr]` source tarball (pure R) | Both Quarto extensions ship inside the tarball (`inst/extensions/`): `quartifyr` (GPL-3.0-or-later) and an unmodified copy of `A2-ai/quarto-plus` at be6ac44 (MIT). Offline init uses `QUARTIFYR_PYTHON_ENV`; render takes `--offline` (quartifyr#72, #76). LibreOffice from `--soffice-bin` / `QUARTIFYR_SOFFICE_BIN`, else `PATH` (quartifyr#83). |
 | reportifyr 0.4.0 (external) | R ≥ 4.1; assertthat, cli, digest, dplyr, flextable, fs, pyro, gert, ggplot2, here, jsonlite, log4r, officer, processx, purrr, rlang, this.path, tictoc, xml2, yaml; Python: python-docx, PyYAML, Pillow | `[packages.reportifyr]` source tarball from its GitHub release (pure R) | Never modified. r-universe keeps only the latest build, so it is pinned to the release tarball. Runs `uv run -m reportipyr.cli` without `--no-sync`: see [offline.md](offline.md). |
@@ -90,9 +90,9 @@ uv run python scripts/pin_r_binaries.py --cache <dir>
 # 3. Tools env lock.
 uv lock --project runtime/python/tools
 # 4. Check everything. CI runs the structure check; --network downloads and hashes all
-#    ~540 files (GH_TOKEN for opnca-r, which is private).
+#    ~1070 files.
 uv run python scripts/verify_pins.py
-GH_TOKEN=$(gh auth token) uv run python scripts/verify_pins.py --network
+uv run python scripts/verify_pins.py --network
 # 5. Container: re-lock Ubuntu packages (only to re-pin), then build and check.
 scripts/container/lock_apt.sh linux-x86_64 && scripts/container/lock_apt.sh linux-aarch64
 container/build.sh && container/build.sh --full
@@ -106,8 +106,8 @@ empty library in 10 s; opnca, quartifyr, reportifyr, plumber2, flextable and off
 from that library, and no request was attempted. `scripts/check_r_restore.R` reproduces
 it. Two lock and repository rules came out of this and the Windows spike (#6):
 - The cellar packages are locked as `"Source": "Cellar"`. With `"Source": "GitHub"`,
-  renv 1.3 downloads them from GitHub before it looks in the cellar, which fails for
-  private opnca-r. `verify_pins.py` enforces it.
+  renv 1.3 downloads them from GitHub before it looks in the cellar, which
+  bypasses the pinned files. `verify_pins.py` enforces it.
 - The repository's *source* index must list every package (the binary entry where there
   is no source tarball). renv plans from it and looks up anything missing on
   `crandb.r-pkg.org`, which also sends the package name to a third party. With opnca

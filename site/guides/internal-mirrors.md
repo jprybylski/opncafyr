@@ -31,14 +31,12 @@ An online install downloads each pinned file from its original source, over HTTP
 
 | Origin | What |
 |---|---|
-| `https://github.com/` | Python, uv, Quarto, deckifyr, quartifyr, reportifyr and the other tool releases; the opnca-r release |
+| `https://github.com/` | Python, uv, Quarto, opnca-r, deckifyr, quartifyr, reportifyr and the other tool releases |
 | `https://files.pythonhosted.org/` | Python packages (wheels) |
 | `https://packagemanager.posit.co/` | R packages, from a dated snapshot |
 | `https://cran.r-project.org/` | R itself |
 | `https://downloadarchive.documentfoundation.org/` | LibreOffice (only with `--with-libreoffice`) |
 | `https://static.rust-lang.org/` | Rust (only for `repair --build-from-source`) |
-
-The opnca-r release is not public. To use it, you need the opnca-r release files (a `manifest.json` and the binary for each platform) from whoever provides your opncafyr install.
 
 ## Option 1. Build an offline bundle
 
@@ -54,20 +52,19 @@ uv run python scripts/make_installer.py --out dist --zip
 
 This writes `dist/opncafyr-installer-<version>/` and `dist/opncafyr-installer-<version>.zip`. Unzip the zip, or use the generated folder directly; run its `install.sh` or `install.bat`, not `installer/install.sh` or `installer/install.bat` from the source tree. The installer zip contains the installer and its pins. It does not contain the downloaded runtime assets. The separate `opncafyr-bundle-<version>-<platform>.zip` is what the `bundle` command creates.
 
-For a quick check of bundle creation, offline installation and mirror rules using test files, run `uv run pytest tests/test_installer_bundle.py -q` from the repository root. The full commands below need access to the pinned public downloads and the private opnca-r release files, either in an `--assets` folder or through `GH_TOKEN`/`GITHUB_TOKEN`. They download roughly 550 MB per platform. A complete offline installation also needs a supported target computer; see [Install offline from a bundle]({{ '/guides/offline-install/' | relative_url }}).
+For a quick check of bundle creation, offline installation and mirror rules using test files, run `uv run pytest tests/test_installer_bundle.py -q` from the repository root. The full commands below need access to the pinned public downloads. They download roughly 550 MB per platform. A complete offline installation also needs a supported target computer; see [Install offline from a bundle]({{ '/guides/offline-install/' | relative_url }}).
 
-1. Put the opnca-r release files in one folder.
-2. Open Terminal (macOS) or Command Prompt (Windows) in the installer folder.
-3. Run the builder. For example, on a Mac, a bundle for Windows users:
+1. Open Terminal (macOS) or Command Prompt (Windows) in the installer folder.
+2. Run the builder. For example, on a Mac, a bundle for Windows users:
 
    ```sh
-   ./install.sh bundle --platform windows-x86_64 --out bundles --archive --assets "<folder with the opnca-r files>"
+   ./install.sh bundle --platform windows-x86_64 --out bundles --archive
    ```
 
    On Windows, a bundle for Mac users with Apple silicon:
 
    ```bat
-   install.bat bundle --platform macos-arm64 --out bundles --archive --assets "<folder with the opnca-r files>"
+   install.bat bundle --platform macos-arm64 --out bundles --archive
    ```
 
 {: .expect }
@@ -80,7 +77,7 @@ Options:
 | `--platform` | `windows-x86_64`, `macos-arm64` (Apple silicon), `macos-x86_64` (Intel), `linux-x86_64` or `linux-aarch64` (Ubuntu 24.04). Default: this machine's platform. |
 | `--out DIR` | The folder to write the bundle in (required). |
 | `--archive` | Also write `opncafyr-bundle-<version>-<platform>.zip`. |
-| `--assets DIR` | A folder of pinned files to use before downloading, such as the opnca-r files. Can be repeated. |
+| `--assets DIR` | A folder of pinned files to use before downloading. Can be repeated. |
 | `--with-libreoffice` | Add LibreOffice, for slide previews in decks (optional; about 300–400 MB more). |
 | `--with-source-build` | Add what `repair --build-from-source` needs: opnca-r's source, the Rust toolchain and, for Windows, Rtools (about 600 MB more). |
 | `--mirror mirror.toml` | Fetch from your internal mirrors instead of the origins ([Option 2](#option-2-install-from-internal-mirrors)). |
@@ -141,7 +138,6 @@ Rules:
 - A URL with no matching prefix is refused, and the error names it. Mirror mode never falls back to the public origin.
 - The R binary paths (`bin/windows/contrib/4.6`, `bin/macosx/…/contrib/4.6`) must be proxied, not only `src/contrib`.
 - Add prefixes for LibreOffice and Rust only if users install with `--with-libreoffice` or `repair --build-from-source`.
-- The opnca-r release must be uploaded to your mirror under the same file names, under the path its pinned GitHub URL maps to.
 - Mirror credentials, if any, come from the user's `~/.netrc` (`%USERPROFILE%\_netrc` on Windows), never from `mirror.toml`.
 - `--mirror` and `--from-bundle` can't be combined.
 

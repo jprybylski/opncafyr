@@ -1,7 +1,6 @@
 """Online phase of the offline CI job (#44): fetch every pinned asset into one folder.
 
     python scripts/offline/fetch.py --out <assets> [--platform linux-x86_64|linux-aarch64]
-        [--opnca-vendored <file> | --opnca-release]
 
 Everything comes from ``runtime/pins.toml`` and the files it points to, and every file is
 checked against its pinned SHA-256 before it is kept. The offline phase
@@ -21,13 +20,6 @@ Layout of ``<assets>``:
 - ``requirements/``: the hashed requirement lists exported from those locks.
 - ``fetch-manifest.json``: every file with its SHA-256 and source URL.
 
-opnca-r's repository is private. Either pass its vendored tarball with
-``--opnca-vendored`` (downloaded elsewhere, e.g. with ``gh release download``), or use
-``--opnca-release`` to download it here with ``GH_TOKEN`` (the container build reads the
-token from a BuildKit secret mount). The token is sent only to api.github.com, never
-printed, and dropped on the redirect to GitHub's storage. Without either, opnca-r is left
-out and the offline phase skips the calculation step.
-
 Wheels are chosen for ``--platform`` (default: this machine), not for the machine that
 runs the fetch, so either Linux architecture can be fetched anywhere.
 """
@@ -39,7 +31,6 @@ import gzip
 import hashlib
 import io
 import json
-import os
 import platform as host_platform
 import re
 import shutil
@@ -68,10 +59,6 @@ def pip_platforms(platform: str) -> list[str]:
     return tags
 
 
-TOKEN_ENV = ("GH_TOKEN", "GITHUB_TOKEN")
-_GITHUB_RELEASE = re.compile(
-    r"^https://github\.com/(?P<owner>[^/]+)/(?P<repo>[^/]+)/releases/download/(?P<tag>[^/]+)/$"
-)
 CELLAR_PACKAGES = ("opnca-r", "quartifyr", "reportifyr", "pyro", "gitneighbr")
 # DESCRIPTION fields that tools::write_PACKAGES puts in a repository index.
 INDEX_FIELDS = (
@@ -98,55 +85,6 @@ class FetchError(RuntimeError):
 def host_linux_platform() -> str:
     machine = host_platform.machine().lower()
     return "linux-aarch64" if machine in ("aarch64", "arm64") else "linux-x86_64"
-
-
-class _DropAuthOnRedirect(urllib.request.HTTPRedirectHandler):
-    """GitHub answers an asset request with a redirect to its storage, which must not get
-    the token (and refuses a request that has one)."""
-
-    def redirect_request(self, req, fp, code, msg, headers, newurl):  # noqa: ANN001, ANN201
-        new = super().redirect_request(req, fp, code, msg, headers, newurl)
-        if new is not None:
-            new.remove_header("Authorization")
-        return new
-
-
-def download_github_asset(release_url: str, name: str, dest: Path, sha256: str) -> Path:
-    """Download one asset of a (private) GitHub release with ``GH_TOKEN``."""
-    if dest.is_file() and sha256_file(dest) == sha256:
-        return dest
-    token = next((os.environ[k] for k in TOKEN_ENV if os.environ.get(k)), None)
-    if not token:
-        raise FetchError(f"{name} is a private release asset: set GH_TOKEN")
-    m = _GITHUB_RELEASE.match(release_url)
-    if m is None:
-        raise FetchError(f"not a GitHub release URL: {release_url}")
-    opener = urllib.request.build_opener(_DropAuthOnRedirect)
-    auth = {"Authorization": f"Bearer {token}", "User-Agent": "opncafyr-fetch"}
-    api = f"https://api.github.com/repos/{m['owner']}/{m['repo']}/releases/tags/{m['tag']}"
-    req = urllib.request.Request(api, headers={**auth, "Accept": "application/vnd.github+json"})
-    try:
-        with opener.open(req, timeout=60) as resp:
-            release = json.load(resp)
-        asset_url = next(a["url"] for a in release["assets"] if a["name"] == name)
-        if not asset_url.startswith("https://api.github.com/"):
-            raise FetchError(f"unexpected asset URL for {name}")
-        req = urllib.request.Request(  # noqa: S310 - https only, checked above
-            asset_url, headers={**auth, "Accept": "application/octet-stream"}
-        )
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        part = dest.with_name(dest.name + ".part")
-        with opener.open(req, timeout=600) as resp, part.open("wb") as f:
-            shutil.copyfileobj(resp, f)
-    except StopIteration:
-        raise FetchError(f"{name} is not in the release") from None
-    except OSError as exc:  # urllib errors, without the request headers
-        raise FetchError(f"download of {name} failed: {type(exc).__name__}") from None
-    if sha256_file(part) != sha256:
-        part.unlink()
-        raise FetchError(f"{name} does not match its pinned SHA-256")
-    part.replace(dest)
-    return dest
 
 
 def sha256_file(path: Path) -> str:
@@ -226,7 +164,7 @@ class Fetcher:
         self._get(url, self.out / "runtime" / filename, sha)
         return filename
 
-    def cellar(self, opnca_vendored: Path | None, opnca_release: bool = False) -> list[str]:
+    def cellar(self) -> list[str]:
         packages = self.pins["packages"]
         kept = []
         for key in CELLAR_PACKAGES:
@@ -234,30 +172,10 @@ class Fetcher:
             version = pin["version"]
             r_name = "opnca" if key == "opnca-r" else key
             dest = self.out / "cellar" / f"{r_name}_{version}.tar.gz"
-            if key == "opnca-r":
-                vendored = f"opnca_{version}-vendored.tar.gz"
-                sha = pin["assets"][vendored]
-                if opnca_release:
-                    download_github_asset(pin["release_url"], vendored, dest, sha)
-                    self.records.append(
-                        {"path": str(dest.relative_to(self.out)), "sha256": sha, "url": vendored}
-                    )
-                    print(f"ok  {dest.relative_to(self.out)}", file=sys.stderr)
-                    kept.append(r_name)
-                    continue
-                if opnca_vendored is None:
-                    print("skip opnca-r (no --opnca-vendored or --opnca-release)", file=sys.stderr)
-                    continue
-                if sha256_file(opnca_vendored) != sha:
-                    raise FetchError(f"{opnca_vendored} does not match the pin for {vendored}")
-                dest.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(opnca_vendored, dest)
-                self.records.append(
-                    {"path": str(dest.relative_to(self.out)), "sha256": sha, "url": vendored}
-                )
-            else:
-                asset = f"{r_name}_{version}.tar.gz"
-                self._get(pin["release_url"] + asset, dest, pin["assets"][asset])
+            # opnca-r: the tarball that carries its Rust crates, so it builds offline.
+            suffix = "-vendored" if key == "opnca-r" else ""
+            asset = f"{r_name}_{version}{suffix}.tar.gz"
+            self._get(pin["release_url"] + asset, dest, pin["assets"][asset])
             kept.append(r_name)
         return kept
 
@@ -415,9 +333,6 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--pins", type=Path, default=ROOT / "runtime" / "pins.toml")
     parser.add_argument("--platform", choices=PLATFORMS, default=host_linux_platform())
-    source = parser.add_mutually_exclusive_group()
-    source.add_argument("--opnca-vendored", type=Path)
-    source.add_argument("--opnca-release", action="store_true", help="download it with GH_TOKEN")
     parser.add_argument(
         "--with-libreoffice", action="store_true", help="also LibreOffice, for the -full image"
     )
@@ -442,7 +357,7 @@ def main(argv: list[str] | None = None) -> int:
             runtimes["libreoffice"] = fetcher.libreoffice()
         if not args.without_datum:
             runtimes["datum"] = fetcher.datum()
-        cellar = fetcher.cellar(args.opnca_vendored, args.opnca_release)
+        cellar = fetcher.cellar()
         count = fetcher.r_repository()
         fetcher.wheelhouse(args.uv, launcher_wheel=not args.no_launcher_wheel)
     except (FetchError, subprocess.CalledProcessError, KeyError) as exc:

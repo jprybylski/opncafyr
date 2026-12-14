@@ -20,6 +20,16 @@ All notable changes to this project are documented here. The format follows
   the tutorial editor lists them under the app's name.
 
 ### Changed
+- **Installing no longer needs access to opnca-r.** opnca-r's releases are public now, so an
+  online install, `bundle` and the container build download it like every other pinned file:
+  no `GH_TOKEN`, and no `--assets` folder of opnca-r files. Both user guides drop those
+  steps. `--assets` still works for any pinned file. CI no longer uses a release token, so
+  the proxy and offline jobs always run the real opnca-r. The container image stays private
+  until #43 is decided.
+- **opnca-r 0.3.6**, its CRAN-readiness release. Cancelling an analysis right after
+  starting it now always stops its worker process. `repair --build-from-source` compiles
+  less and no longer depends on Windows' own `tar.exe`, which could hang. Calculations, the
+  saved files' format and the platform minimums are unchanged.
 - **Deck setup relies on deckifyr for a template's images** (#80). deckifyr 0.3.9
   ([deckifyr#103](https://github.com/jprybylski/deckifyr/issues/103)) is pinned, and its
   `init --from-dir` copies the files a deck template's design and layouts refer to, such
@@ -31,6 +41,11 @@ All notable changes to this project are documented here. The format follows
   background image.
 
 ### Fixed
+- **Installing works again on Windows, Apple silicon and Linux.** Posit Package Manager
+  rebuilt 14 pinned R package binaries (bslib, cachem, gert, here, htmltools, later,
+  pkgbuild, roxygen2, scales, withr, xml2 and yaml, on some platforms) and replaced the
+  files in the 2026-11-16 snapshot, so every new install stopped at the SHA-256 check. The
+  pins now name the rebuilt files. Package versions are unchanged.
 - **Version history no longer loads a Windows PC while it's shown** (#82). gitneighbr 0.2.2
   ([gitneighbr#50](https://github.com/jprybylski/gitneighbr/issues/50)) is pinned. Its
   2-second poll is now one request that starts one Git process instead of about twenty.

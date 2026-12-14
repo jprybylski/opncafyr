@@ -48,7 +48,7 @@ These are deliberate and are not expected to change.
 | **Version history sends only over HTTPS, to an existing Git repository.** SSH addresses, Git LFS, submodules, encryption filters and study folders inside another Git project aren't supported. | Use the HTTPS address and an access token. Keep study folders outside other Git projects. The page explains any refusal and changes nothing. |
 | **The native Linux install supports Ubuntu 24.04 only, and needs some system libraries.** It can't add them without administrator rights; it checks first and lists what is missing. It has no slide previews and no `repair --build-from-source`. | On another Linux, or to avoid the library step, use the [container]({{ '/get-started/install-cloud-container/' | relative_url }}). See [Install on Linux]({{ '/get-started/install-linux/' | relative_url }}). |
 | **macOS 14 and earlier, Windows 10 and Windows on Arm are not supported.** | See [Platforms and versions]({{ '/reference/platforms/' | relative_url }}). |
-| **No public download page.** The opnca-r release is not public. | Ask whoever provides your opncafyr install. |
+| **No public download page.** | Ask whoever provides your opncafyr install. |
 
 ## Known issues in this version
 

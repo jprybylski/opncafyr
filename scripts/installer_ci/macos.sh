@@ -5,7 +5,6 @@
 #   installer step runs as that user, without sudo.
 #
 #   scripts/installer_ci/macos.sh <payload dir> <results dir> <newer payload dir>
-#   env: GH_TOKEN  read access to the private opnca-r release (the online token path)
 #
 # #19 legs: install (online) -> second run is a no-op -> the launcher answers /health ->
 # a failure injected after staging keeps the previous install and writes a support bundle
@@ -63,7 +62,7 @@ sudo chown -R "$U" "$WORK"
 
 as_user() {
   sudo -u "$U" -H env -i HOME="$HOMEDIR" USER="$U" LOGNAME="$U" PATH=/usr/bin:/bin:/usr/sbin:/sbin \
-    ${GH_TOKEN:+GH_TOKEN="$GH_TOKEN"} ${FAIL_AFTER:+OPNCAFYR_INSTALL_FAIL_AFTER="$FAIL_AFTER"} "$@"
+    ${FAIL_AFTER:+OPNCAFYR_INSTALL_FAIL_AFTER="$FAIL_AFTER"} "$@"
 }
 # As the user, outbound network denied except loopback (scripts/spikes/nonet.sb). The
 # installer's closed loopback proxy is off, so any attempt reaches the deny rule and is

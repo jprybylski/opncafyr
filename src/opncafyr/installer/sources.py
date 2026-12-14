@@ -10,8 +10,8 @@ before it is returned, wherever it came from; a bundle's own hash list is never 
 - ``LocalSource`` reads a bundle folder or ``.zip`` (``assets/<component>/<file>``) or a
   plain ``--assets`` folder (files found by name). It has no way to reach the network.
 - ``DownloadSource`` runs the system curl (``/usr/bin/curl``, ``curl.exe`` in System32), so
-  downloads use the OS trust store and the user's proxy variables. Private GitHub release
-  assets (opnca-r) go through the GitHub API with ``GH_TOKEN``/``GITHUB_TOKEN``, passed on
+  downloads use the OS trust store and the user's proxy variables. Assets of a pin marked
+  ``private`` (none today) go through the GitHub API with ``GH_TOKEN``/``GITHUB_TOKEN``, passed on
   curl's stdin, never on its command line. An optional ``rewrite`` maps each URL to an
   internal mirror (``mirror.toml``, #36).
 """

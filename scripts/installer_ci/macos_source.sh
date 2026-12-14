@@ -5,7 +5,6 @@
 #   installer step runs as that user, without sudo.
 #
 #   scripts/installer_ci/macos_source.sh <payload dir> <results dir>
-#   env: GH_TOKEN  read access to the private opnca-r release
 #
 # Legs: online binary install -> a decoy `opnca` 0.0.1 is planted in the user's own R
 # library (its .onLoad leaves a marker) -> a bundle with the source-build files is built
@@ -56,7 +55,7 @@ sudo chown -R "$U" "$WORK"
 
 as_user() {
   sudo -u "$U" -H env -i HOME="$HOMEDIR" USER="$U" LOGNAME="$U" PATH=/usr/bin:/bin:/usr/sbin:/sbin \
-    ${GH_TOKEN:+GH_TOKEN="$GH_TOKEN"} "$@"
+    "$@"
 }
 offline_user() {
   sudo -u "$U" -H env -i HOME="$HOMEDIR" USER="$U" LOGNAME="$U" PATH=/usr/bin:/bin:/usr/sbin:/sbin \
